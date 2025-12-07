@@ -14,7 +14,110 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      interview_questions: {
+        Row: {
+          ai_feedback: string | null
+          created_at: string
+          id: string
+          interview_id: string
+          order_index: number
+          question: string
+          score: number | null
+          user_answer: string | null
+        }
+        Insert: {
+          ai_feedback?: string | null
+          created_at?: string
+          id?: string
+          interview_id: string
+          order_index?: number
+          question: string
+          score?: number | null
+          user_answer?: string | null
+        }
+        Update: {
+          ai_feedback?: string | null
+          created_at?: string
+          id?: string
+          interview_id?: string
+          order_index?: number
+          question?: string
+          score?: number | null
+          user_answer?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_questions_interview_id_fkey"
+            columns: ["interview_id"]
+            isOneToOne: false
+            referencedRelation: "interviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interviews: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          experience_level: string
+          feedback: string | null
+          id: string
+          job_role: string
+          overall_score: number | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          experience_level?: string
+          feedback?: string | null
+          id?: string
+          job_role: string
+          overall_score?: number | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          experience_level?: string
+          feedback?: string | null
+          id?: string
+          job_role?: string
+          overall_score?: number | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

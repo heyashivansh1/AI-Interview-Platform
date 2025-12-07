@@ -1,9 +1,25 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Play, Sparkles, Video, MessageSquare } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import heroBg from "@/assets/hero-bg.jpg";
+import DemoModal from "./DemoModal";
 
 const HeroSection = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [isDemoOpen, setIsDemoOpen] = useState(false);
+
+  const handleStartInterview = () => {
+    if (user) {
+      navigate("/dashboard");
+    } else {
+      navigate("/auth");
+    }
+  };
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
       {/* Background Image */}
@@ -64,11 +80,11 @@ const HeroSection = () => {
             transition={{ duration: 0.8, delay: 0.6 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16"
           >
-            <Button variant="hero" size="xl" className="group">
+            <Button variant="hero" size="xl" className="group" onClick={handleStartInterview}>
               Start Free Interview
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>
-            <Button variant="heroOutline" size="xl" className="group">
+            <Button variant="heroOutline" size="xl" className="group" onClick={() => setIsDemoOpen(true)}>
               <Play className="w-5 h-5" />
               Watch Demo
             </Button>
@@ -100,6 +116,8 @@ const HeroSection = () => {
 
       {/* Bottom Gradient Fade */}
       <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
+
+      <DemoModal open={isDemoOpen} onOpenChange={setIsDemoOpen} />
     </section>
   );
 };
