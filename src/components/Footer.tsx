@@ -1,13 +1,34 @@
-import { Brain, Mail, MapPin, Phone } from "lucide-react";
+import { Brain, Mail, MapPin, Phone, Github, Twitter, Linkedin, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Footer = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const handleGetStarted = () => {
+    if (user) {
+      navigate("/dashboard");
+    } else {
+      navigate("/auth");
+    }
+  };
+
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
     <footer className="py-16 border-t border-border">
       <div className="container mx-auto px-6">
         <div className="grid md:grid-cols-4 gap-12">
           {/* Brand */}
           <div className="md:col-span-2">
-            <a href="#" className="flex items-center gap-2 mb-4">
+            <a href="/" className="flex items-center gap-2 mb-4">
               <div className="p-2 rounded-lg bg-gradient-to-br from-primary to-accent">
                 <Brain className="w-5 h-5 text-primary-foreground" />
               </div>
@@ -19,25 +40,69 @@ const Footer = () => {
               AI-Powered Full Stack Mock Interview Platform. Practice, improve, and 
               ace your interviews with personalized AI feedback.
             </p>
-            <p className="text-sm text-muted-foreground">
-              A Major Project by B.Tech CSE Students
-            </p>
+            
+            {/* CTA */}
+            <Button variant="hero" className="group" onClick={handleGetStarted}>
+              {user ? "Go to Dashboard" : "Get Started Free"}
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Button>
+
+            {/* Social Links */}
+            <div className="flex items-center gap-3 mt-6">
+              <a
+                href="https://github.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-primary/20 transition-colors"
+              >
+                <Github className="w-5 h-5" />
+              </a>
+              <a
+                href="https://twitter.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-primary/20 transition-colors"
+              >
+                <Twitter className="w-5 h-5" />
+              </a>
+              <a
+                href="https://linkedin.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-primary/20 transition-colors"
+              >
+                <Linkedin className="w-5 h-5" />
+              </a>
+            </div>
           </div>
 
           {/* Quick Links */}
           <div>
             <h4 className="font-heading font-semibold text-foreground mb-4">Quick Links</h4>
             <ul className="space-y-3">
-              {["Features", "How it Works", "Tech Stack", "Team"].map((link) => (
-                <li key={link}>
-                  <a
-                    href={`#${link.toLowerCase().replace(/\s/g, "-")}`}
+              {[
+                { label: "Features", id: "features" },
+                { label: "How it Works", id: "how-it-works" },
+                { label: "Tech Stack", id: "tech-stack" },
+                { label: "Team", id: "team" },
+              ].map((link) => (
+                <li key={link.id}>
+                  <button
+                    onClick={() => scrollToSection(link.id)}
                     className="text-muted-foreground hover:text-foreground transition-colors text-sm"
                   >
-                    {link}
-                  </a>
+                    {link.label}
+                  </button>
                 </li>
               ))}
+              <li>
+                <button
+                  onClick={() => navigate(user ? "/dashboard" : "/auth")}
+                  className="text-muted-foreground hover:text-foreground transition-colors text-sm"
+                >
+                  {user ? "Dashboard" : "Sign In"}
+                </button>
+              </li>
             </ul>
           </div>
 
@@ -46,12 +111,17 @@ const Footer = () => {
             <h4 className="font-heading font-semibold text-foreground mb-4">Contact</h4>
             <ul className="space-y-3">
               <li className="flex items-start gap-3 text-sm text-muted-foreground">
-                <MapPin className="w-4 h-4 mt-1 text-primary" />
+                <MapPin className="w-4 h-4 mt-1 text-primary flex-shrink-0" />
                 <span>UCER, Greater Noida & Prayagraj</span>
               </li>
-              <li className="flex items-center gap-3 text-sm text-muted-foreground">
-                <Mail className="w-4 h-4 text-primary" />
-                <span>contact@prepguru.ai</span>
+              <li>
+                <a
+                  href="mailto:contact@prepguru.ai"
+                  className="flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-primary" />
+                  <span>contact@prepguru.ai</span>
+                </a>
               </li>
               <li className="flex items-center gap-3 text-sm text-muted-foreground">
                 <Phone className="w-4 h-4 text-primary" />

@@ -5,7 +5,7 @@ import { ArrowRight, Play, Sparkles, Video, MessageSquare } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import heroBg from "@/assets/hero-bg.jpg";
-import DemoModal from "./DemoModal";
+import DemoVideoModal from "./DemoVideoModal";
 
 const HeroSection = () => {
   const navigate = useNavigate();
@@ -117,7 +117,7 @@ const HeroSection = () => {
       {/* Bottom Gradient Fade */}
       <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
 
-      <DemoModal open={isDemoOpen} onOpenChange={setIsDemoOpen} />
+      <DemoVideoModal open={isDemoOpen} onOpenChange={setIsDemoOpen} />
     </section>
   );
 };
