@@ -24,6 +24,7 @@ export type Database = {
           question: string
           score: number | null
           user_answer: string | null
+          video_url: string | null
         }
         Insert: {
           ai_feedback?: string | null
@@ -34,6 +35,7 @@ export type Database = {
           question: string
           score?: number | null
           user_answer?: string | null
+          video_url?: string | null
         }
         Update: {
           ai_feedback?: string | null
@@ -44,6 +46,7 @@ export type Database = {
           question?: string
           score?: number | null
           user_answer?: string | null
+          video_url?: string | null
         }
         Relationships: [
           {
