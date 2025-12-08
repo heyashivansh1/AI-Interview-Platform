@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Brain, ArrowLeft, ArrowRight, Loader2, CheckCircle, Send } from "lucide-react";
+import { Brain, ArrowLeft, ArrowRight, Loader2, CheckCircle, Send, Video, Upload } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import VideoRecorder from "@/components/VideoRecorder";
+import VideoPlayer from "@/components/VideoPlayer";
 
 interface Question {
   id: string;
@@ -15,6 +17,7 @@ interface Question {
   ai_feedback: string | null;
   score: number | null;
   order_index: number;
+  video_url: string | null;
 }
 
 interface InterviewData {
@@ -37,6 +40,9 @@ const Interview = () => {
   const [answer, setAnswer] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingQuestions, setIsLoadingQuestions] = useState(true);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -52,7 +58,6 @@ const Interview = () => {
 
   const fetchInterview = async () => {
     try {
-      // Fetch interview
       const { data: interviewData, error: interviewError } = await supabase
         .from("interviews")
         .select("*")
@@ -62,7 +67,6 @@ const Interview = () => {
       if (interviewError) throw interviewError;
       setInterview(interviewData);
 
-      // Fetch questions
       const { data: questionsData, error: questionsError } = await supabase
         .from("interview_questions")
         .select("*")
@@ -72,7 +76,6 @@ const Interview = () => {
       if (questionsError) throw questionsError;
       setQuestions(questionsData || []);
 
-      // Find first unanswered question
       const firstUnanswered = questionsData?.findIndex(q => !q.user_answer) ?? 0;
       setCurrentIndex(firstUnanswered >= 0 ? firstUnanswered : 0);
     } catch (error) {
@@ -82,6 +85,35 @@ const Interview = () => {
     } finally {
       setIsLoadingQuestions(false);
     }
+  };
+
+  const handleRecordingComplete = useCallback((blob: Blob) => {
+    setRecordedBlob(blob);
+    toast.success("Recording saved! Ready to submit.");
+  }, []);
+
+  const uploadVideo = async (blob: Blob, questionId: string): Promise<string | null> => {
+    if (!user) return null;
+    
+    const fileName = `${user.id}/${questionId}-${Date.now()}.webm`;
+    
+    const { error: uploadError } = await supabase.storage
+      .from("interview-recordings")
+      .upload(fileName, blob, {
+        contentType: "video/webm",
+        cacheControl: "3600",
+      });
+
+    if (uploadError) {
+      console.error("Upload error:", uploadError);
+      throw uploadError;
+    }
+
+    const { data: urlData } = supabase.storage
+      .from("interview-recordings")
+      .getPublicUrl(fileName);
+
+    return urlData.publicUrl;
   };
 
   const handleSubmitAnswer = async () => {
@@ -94,8 +126,16 @@ const Interview = () => {
     if (!currentQuestion) return;
 
     setIsSubmitting(true);
+    setIsUploading(true);
 
     try {
+      let videoUrl: string | null = null;
+
+      // Upload video if recorded
+      if (recordedBlob) {
+        videoUrl = await uploadVideo(recordedBlob, currentQuestion.id);
+      }
+
       // Get AI feedback
       const { data: feedbackData, error: feedbackError } = await supabase.functions.invoke(
         "evaluate-answer",
@@ -111,13 +151,14 @@ const Interview = () => {
 
       if (feedbackError) throw feedbackError;
 
-      // Update question with answer and feedback
+      // Update question with answer, feedback, and video URL
       const { error: updateError } = await supabase
         .from("interview_questions")
         .update({
           user_answer: answer,
           ai_feedback: feedbackData.feedback,
           score: feedbackData.score,
+          video_url: videoUrl,
         })
         .eq("id", currentQuestion.id);
 
@@ -127,15 +168,15 @@ const Interview = () => {
       setQuestions(prev =>
         prev.map(q =>
           q.id === currentQuestion.id
-            ? { ...q, user_answer: answer, ai_feedback: feedbackData.feedback, score: feedbackData.score }
+            ? { ...q, user_answer: answer, ai_feedback: feedbackData.feedback, score: feedbackData.score, video_url: videoUrl }
             : q
         )
       );
 
       toast.success("Answer submitted!");
       setAnswer("");
+      setRecordedBlob(null);
 
-      // Check if this was the last question
       if (currentIndex === questions.length - 1) {
         await completeInterview();
       } else {
@@ -146,19 +187,18 @@ const Interview = () => {
       toast.error("Failed to submit answer");
     } finally {
       setIsSubmitting(false);
+      setIsUploading(false);
     }
   };
 
   const completeInterview = async () => {
     try {
-      // Calculate overall score
       const answeredQuestions = questions.filter(q => q.score !== null);
       const totalScore = answeredQuestions.reduce((sum, q) => sum + (q.score || 0), 0);
       const averageScore = answeredQuestions.length > 0 
         ? Math.round(totalScore / answeredQuestions.length) 
         : 0;
 
-      // Update interview status
       const { error } = await supabase
         .from("interviews")
         .update({
@@ -224,7 +264,7 @@ const Interview = () => {
       </div>
 
       {/* Main Content */}
-      <main className="container mx-auto px-6 py-12 max-w-4xl">
+      <main className="container mx-auto px-6 py-12 max-w-6xl">
         {questions.length === 0 ? (
           <div className="glass rounded-2xl p-12 text-center">
             <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-primary" />
@@ -248,6 +288,10 @@ const Interview = () => {
                 <span className="px-3 py-1 rounded-full bg-primary/20 text-primary text-sm font-medium">
                   Question {currentIndex + 1}
                 </span>
+                <span className="px-3 py-1 rounded-full bg-accent/20 text-accent text-sm font-medium flex items-center gap-1">
+                  <Video className="w-3 h-3" />
+                  Video Interview
+                </span>
               </div>
               <h2 className="font-heading text-2xl font-semibold">
                 {currentQuestion.question}
@@ -257,6 +301,20 @@ const Interview = () => {
             {/* Answer Section */}
             {isAnswered ? (
               <div className="space-y-6">
+                {/* Video Recording Review */}
+                {currentQuestion.video_url && (
+                  <div className="glass rounded-2xl p-6">
+                    <h3 className="font-heading text-lg font-semibold mb-4 flex items-center gap-2">
+                      <Video className="w-5 h-5 text-primary" />
+                      Your Video Recording
+                    </h3>
+                    <VideoPlayer 
+                      src={currentQuestion.video_url} 
+                      title={`Question ${currentIndex + 1} Recording`}
+                    />
+                  </div>
+                )}
+
                 <div className="glass rounded-2xl p-8">
                   <h3 className="font-heading text-lg font-semibold mb-4">Your Answer</h3>
                   <p className="text-muted-foreground whitespace-pre-wrap">
@@ -310,42 +368,68 @@ const Interview = () => {
                 </div>
               </div>
             ) : (
-              <div className="glass rounded-2xl p-8">
-                <h3 className="font-heading text-lg font-semibold mb-4">Your Answer</h3>
-                <Textarea
-                  placeholder="Type your answer here..."
-                  value={answer}
-                  onChange={(e) => setAnswer(e.target.value)}
-                  className="min-h-[200px] bg-secondary/50 border-border resize-none mb-6"
-                />
+              <div className="grid lg:grid-cols-2 gap-8">
+                {/* Video Recording Section */}
+                <div className="space-y-4">
+                  <h3 className="font-heading text-lg font-semibold flex items-center gap-2">
+                    <Video className="w-5 h-5 text-primary" />
+                    Record Your Response
+                  </h3>
+                  <VideoRecorder
+                    onRecordingComplete={handleRecordingComplete}
+                    isRecording={isRecording}
+                    onStartRecording={() => setIsRecording(true)}
+                    onStopRecording={() => setIsRecording(false)}
+                  />
+                  {recordedBlob && (
+                    <div className="flex items-center gap-2 p-3 rounded-lg bg-primary/10 text-primary text-sm">
+                      <CheckCircle className="w-4 h-4" />
+                      Video recorded and ready to submit
+                    </div>
+                  )}
+                </div>
 
-                <div className="flex justify-between">
-                  <Button
-                    variant="ghost"
-                    onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
-                    disabled={currentIndex === 0}
-                  >
-                    <ArrowLeft className="w-4 h-4 mr-2" />
-                    Previous
-                  </Button>
+                {/* Text Answer Section */}
+                <div className="glass rounded-2xl p-8">
+                  <h3 className="font-heading text-lg font-semibold mb-4">Your Written Answer</h3>
+                  <Textarea
+                    placeholder="Type your answer here... (This will also be evaluated by AI)"
+                    value={answer}
+                    onChange={(e) => setAnswer(e.target.value)}
+                    className="min-h-[200px] bg-secondary/50 border-border resize-none mb-6"
+                  />
 
-                  <Button
-                    variant="hero"
-                    onClick={handleSubmitAnswer}
-                    disabled={isSubmitting || !answer.trim()}
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                        Analyzing...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4 mr-2" />
-                        Submit Answer
-                      </>
-                    )}
-                  </Button>
+                  <div className="flex justify-between">
+                    <Button
+                      variant="ghost"
+                      onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
+                      disabled={currentIndex === 0}
+                    >
+                      <ArrowLeft className="w-4 h-4 mr-2" />
+                      Previous
+                    </Button>
+
+                    <Button
+                      variant="hero"
+                      onClick={handleSubmitAnswer}
+                      disabled={isSubmitting || !answer.trim() || isRecording}
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                          {isUploading ? "Uploading..." : "Analyzing..."}
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4 mr-2" />
+                          Submit Answer
+                          {recordedBlob && (
+                            <Upload className="w-4 h-4 ml-1" />
+                          )}
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}
