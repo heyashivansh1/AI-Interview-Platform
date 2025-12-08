@@ -1,40 +1,66 @@
 import { motion } from "framer-motion";
-import { Brain, Video, MessageSquare, BarChart3, Shield, Clock } from "lucide-react";
+import { Brain, Video, MessageSquare, BarChart3, Shield, Clock, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 const features = [
   {
     icon: Brain,
     title: "AI Question Generation",
     description: "Dynamic interview questions tailored to your domain using Gemini AI technology.",
+    action: "Try Interview",
+    route: "/dashboard",
   },
   {
     icon: Video,
-    title: "Real-time Video Recording",
-    description: "Practice with webcam recording to simulate authentic interview experiences.",
+    title: "Real-time Practice",
+    description: "Practice in real-time to simulate authentic interview experiences.",
+    action: "Start Practice",
+    route: "/dashboard",
   },
   {
     icon: MessageSquare,
     title: "Instant AI Feedback",
     description: "Receive detailed performance analysis and improvement suggestions instantly.",
+    action: "Get Feedback",
+    route: "/dashboard",
   },
   {
     icon: BarChart3,
     title: "Performance Analytics",
     description: "Track your progress with comprehensive metrics and insights over time.",
+    action: "View Analytics",
+    route: "/dashboard",
   },
   {
     icon: Shield,
     title: "Secure Authentication",
-    description: "Your data is protected with enterprise-grade security powered by Clerk.",
+    description: "Your data is protected with enterprise-grade security powered by Supabase.",
+    action: "Sign Up",
+    route: "/auth",
   },
   {
     icon: Clock,
     title: "Practice Anytime",
     description: "Access the platform 24/7 from anywhere to prepare at your convenience.",
+    action: "Start Now",
+    route: "/dashboard",
   },
 ];
 
 const FeaturesSection = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const handleFeatureClick = (route: string) => {
+    if (user) {
+      navigate(route);
+    } else {
+      navigate("/auth");
+    }
+  };
+
   return (
     <section id="features" className="py-24 relative">
       <div className="container mx-auto px-6">
@@ -65,7 +91,7 @@ const FeaturesSection = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="group p-8 rounded-2xl glass hover:bg-card/80 transition-all duration-500 hover:glow-primary"
+              className="group p-8 rounded-2xl glass hover:bg-card/80 transition-all duration-500 hover:glow-primary flex flex-col"
             >
               <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
                 <feature.icon className="w-7 h-7 text-primary" />
@@ -73,9 +99,17 @@ const FeaturesSection = () => {
               <h3 className="font-heading text-xl font-semibold mb-3 text-foreground">
                 {feature.title}
               </h3>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-muted-foreground leading-relaxed flex-grow">
                 {feature.description}
               </p>
+              <Button
+                variant="ghost"
+                className="mt-6 w-full justify-between group/btn hover:bg-primary/10"
+                onClick={() => handleFeatureClick(feature.route)}
+              >
+                <span>{feature.action}</span>
+                <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
+              </Button>
             </motion.div>
           ))}
         </div>

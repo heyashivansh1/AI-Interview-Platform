@@ -1,12 +1,15 @@
 import { motion } from "framer-motion";
-import { UserPlus, Settings, Video, Award } from "lucide-react";
+import { UserPlus, Settings, Video, Award, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 const steps = [
   {
     number: "01",
     icon: UserPlus,
     title: "Create Account",
-    description: "Sign up securely with Clerk authentication in seconds.",
+    description: "Sign up securely with our authentication system in seconds.",
   },
   {
     number: "02",
@@ -18,7 +21,7 @@ const steps = [
     number: "03",
     icon: Video,
     title: "Start Interview",
-    description: "Answer AI-generated questions while recording via webcam.",
+    description: "Answer AI-generated questions tailored to your role and experience.",
   },
   {
     number: "04",
@@ -29,6 +32,17 @@ const steps = [
 ];
 
 const HowItWorksSection = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const handleGetStarted = () => {
+    if (user) {
+      navigate("/dashboard");
+    } else {
+      navigate("/auth");
+    }
+  };
+
   return (
     <section id="how-it-works" className="py-24 relative bg-secondary/30">
       <div className="container mx-auto px-6">
@@ -68,7 +82,7 @@ const HowItWorksSection = () => {
               <div className="relative z-10 text-center">
                 {/* Step Number */}
                 <div className="relative inline-block mb-6">
-                  <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mx-auto border border-border">
+                  <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mx-auto border border-border hover:scale-105 transition-transform cursor-pointer">
                     <step.icon className="w-12 h-12 text-primary" />
                   </div>
                   <span className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-sm font-bold text-primary-foreground">
@@ -86,6 +100,20 @@ const HowItWorksSection = () => {
             </motion.div>
           ))}
         </div>
+
+        {/* CTA Button */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+          className="text-center mt-16"
+        >
+          <Button variant="hero" size="xl" className="group" onClick={handleGetStarted}>
+            Get Started Now
+            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          </Button>
+        </motion.div>
       </div>
     </section>
   );

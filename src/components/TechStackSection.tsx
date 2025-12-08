@@ -1,55 +1,63 @@
 import { motion } from "framer-motion";
+import { ExternalLink } from "lucide-react";
 
 const technologies = [
   {
-    name: "Next.js",
-    description: "Server-side rendering & routing",
+    name: "React + Vite",
+    description: "Fast development & modern UI",
     category: "Frontend",
-  },
-  {
-    name: "React",
-    description: "Dynamic UI components",
-    category: "Frontend",
+    url: "https://react.dev",
   },
   {
     name: "Tailwind CSS",
     description: "Modern responsive styling",
     category: "Frontend",
+    url: "https://tailwindcss.com",
+  },
+  {
+    name: "TypeScript",
+    description: "Type-safe development",
+    category: "Frontend",
+    url: "https://www.typescriptlang.org",
   },
   {
     name: "Gemini AI",
     description: "AI question generation & feedback",
     category: "AI",
+    url: "https://ai.google.dev",
   },
   {
-    name: "Clerk",
-    description: "Secure authentication",
-    category: "Auth",
+    name: "Supabase",
+    description: "Authentication & database",
+    category: "Backend",
+    url: "https://supabase.com",
   },
   {
     name: "PostgreSQL",
     description: "Reliable database storage",
     category: "Database",
+    url: "https://www.postgresql.org",
   },
   {
-    name: "Drizzle ORM",
-    description: "Type-safe database queries",
+    name: "Edge Functions",
+    description: "Serverless backend logic",
     category: "Backend",
+    url: "https://supabase.com/docs/guides/functions",
   },
   {
-    name: "MediaRecorder API",
-    description: "Browser video capture",
-    category: "Video",
+    name: "Framer Motion",
+    description: "Smooth animations",
+    category: "UI",
+    url: "https://www.framer.com/motion",
   },
 ];
 
 const categoryColors: Record<string, string> = {
-  Frontend: "from-primary/20 to-primary/10 border-primary/30",
-  AI: "from-accent/20 to-accent/10 border-accent/30",
-  Auth: "from-green-500/20 to-green-500/10 border-green-500/30",
-  Database: "from-blue-500/20 to-blue-500/10 border-blue-500/30",
-  Backend: "from-orange-500/20 to-orange-500/10 border-orange-500/30",
-  Video: "from-pink-500/20 to-pink-500/10 border-pink-500/30",
+  Frontend: "from-primary/20 to-primary/10 border-primary/30 hover:border-primary",
+  AI: "from-accent/20 to-accent/10 border-accent/30 hover:border-accent",
+  Backend: "from-green-500/20 to-green-500/10 border-green-500/30 hover:border-green-500",
+  Database: "from-blue-500/20 to-blue-500/10 border-blue-500/30 hover:border-blue-500",
+  UI: "from-pink-500/20 to-pink-500/10 border-pink-500/30 hover:border-pink-500",
 };
 
 const TechStackSection = () => {
@@ -76,24 +84,30 @@ const TechStackSection = () => {
         {/* Tech Grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {technologies.map((tech, index) => (
-            <motion.div
+            <motion.a
               key={index}
+              href={tech.url}
+              target="_blank"
+              rel="noopener noreferrer"
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.05 }}
-              className={`p-6 rounded-xl bg-gradient-to-br ${categoryColors[tech.category]} border backdrop-blur-sm hover:scale-105 transition-transform duration-300`}
+              className={`group p-6 rounded-xl bg-gradient-to-br ${categoryColors[tech.category]} border backdrop-blur-sm hover:scale-105 transition-all duration-300 cursor-pointer`}
             >
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                {tech.category}
-              </span>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  {tech.category}
+                </span>
+                <ExternalLink className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+              </div>
               <h3 className="font-heading text-lg font-semibold text-foreground mt-2 mb-1">
                 {tech.name}
               </h3>
               <p className="text-sm text-muted-foreground">
                 {tech.description}
               </p>
-            </motion.div>
+            </motion.a>
           ))}
         </div>
       </div>
