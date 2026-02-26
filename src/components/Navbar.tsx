@@ -4,11 +4,13 @@ import { Brain, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAuthModal } from "@/contexts/AuthModalContext";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const { openAuthModal } = useAuthModal();
 
   const navLinks = [
     { name: "Features", href: "#features" },
@@ -31,7 +33,6 @@ const Navbar = () => {
     >
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          {/* Logo */}
           <a href="#" className="flex items-center gap-2 group">
             <div className="p-2 rounded-lg bg-gradient-to-br from-primary to-accent">
               <Brain className="w-6 h-6 text-primary-foreground" />
@@ -41,7 +42,6 @@ const Navbar = () => {
             </span>
           </a>
 
-          {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
               <a
@@ -54,7 +54,6 @@ const Navbar = () => {
             ))}
           </div>
 
-          {/* CTA Buttons */}
           <div className="hidden md:flex items-center gap-4">
             {user ? (
               <>
@@ -67,17 +66,16 @@ const Navbar = () => {
               </>
             ) : (
               <>
-                <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>
+                <Button variant="ghost" size="sm" onClick={openAuthModal}>
                   Sign In
                 </Button>
-                <Button variant="hero" size="sm" onClick={() => navigate("/auth")}>
+                <Button variant="hero" size="sm" onClick={openAuthModal}>
                   Get Started
                 </Button>
               </>
             )}
           </div>
 
-          {/* Mobile Menu Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="md:hidden p-2 text-foreground"
@@ -86,7 +84,6 @@ const Navbar = () => {
           </button>
         </div>
 
-        {/* Mobile Menu */}
         {isOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
@@ -117,10 +114,10 @@ const Navbar = () => {
                   </>
                 ) : (
                   <>
-                    <Button variant="ghost" size="sm" onClick={() => { navigate("/auth"); setIsOpen(false); }}>
+                    <Button variant="ghost" size="sm" onClick={() => { openAuthModal(); setIsOpen(false); }}>
                       Sign In
                     </Button>
-                    <Button variant="hero" size="sm" onClick={() => { navigate("/auth"); setIsOpen(false); }}>
+                    <Button variant="hero" size="sm" onClick={() => { openAuthModal(); setIsOpen(false); }}>
                       Get Started
                     </Button>
                   </>

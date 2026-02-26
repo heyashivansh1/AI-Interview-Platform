@@ -3,6 +3,7 @@ import { Brain, Video, MessageSquare, BarChart3, Shield, Clock, ArrowRight } fro
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAuthModal } from "@/contexts/AuthModalContext";
 
 const features = [
   {
@@ -52,12 +53,13 @@ const features = [
 const FeaturesSection = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { openAuthModal } = useAuthModal();
 
   const handleFeatureClick = (route: string) => {
     if (user) {
       navigate(route);
     } else {
-      navigate("/auth");
+      openAuthModal();
     }
   };
 

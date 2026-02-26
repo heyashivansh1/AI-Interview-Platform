@@ -2,16 +2,18 @@ import { Brain, Mail, MapPin, Phone, Github, Twitter, Linkedin, ArrowRight } fro
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAuthModal } from "@/contexts/AuthModalContext";
 
 const Footer = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { openAuthModal } = useAuthModal();
 
   const handleGetStarted = () => {
     if (user) {
       navigate("/dashboard");
     } else {
-      navigate("/auth");
+      openAuthModal();
     }
   };
 
@@ -41,7 +43,6 @@ const Footer = () => {
               ace your interviews with personalized AI feedback.
             </p>
             
-            {/* CTA */}
             <Button variant="hero" className="group" onClick={handleGetStarted}>
               {user ? "Go to Dashboard" : "Get Started Free"}
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -97,7 +98,7 @@ const Footer = () => {
               ))}
               <li>
                 <button
-                  onClick={() => navigate(user ? "/dashboard" : "/auth")}
+                  onClick={() => user ? navigate("/dashboard") : openAuthModal()}
                   className="text-muted-foreground hover:text-foreground transition-colors text-sm"
                 >
                   {user ? "Dashboard" : "Sign In"}

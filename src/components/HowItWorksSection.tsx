@@ -3,6 +3,7 @@ import { UserPlus, Settings, Video, Award, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAuthModal } from "@/contexts/AuthModalContext";
 
 const steps = [
   {
@@ -34,12 +35,13 @@ const steps = [
 const HowItWorksSection = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { openAuthModal } = useAuthModal();
 
   const handleGetStarted = () => {
     if (user) {
       navigate("/dashboard");
     } else {
-      navigate("/auth");
+      openAuthModal();
     }
   };
 

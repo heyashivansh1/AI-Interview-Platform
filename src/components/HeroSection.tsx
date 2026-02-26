@@ -4,19 +4,21 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Play, Sparkles, Video, MessageSquare } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAuthModal } from "@/contexts/AuthModalContext";
 import heroBg from "@/assets/hero-bg.jpg";
 import DemoVideoModal from "./DemoVideoModal";
 
 const HeroSection = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { openAuthModal } = useAuthModal();
   const [isDemoOpen, setIsDemoOpen] = useState(false);
 
   const handleStartInterview = () => {
     if (user) {
       navigate("/dashboard");
     } else {
-      navigate("/auth");
+      openAuthModal();
     }
   };
 
