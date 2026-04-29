@@ -17,6 +17,8 @@ const Navbar = () => {
     { name: "How it Works", href: "#how-it-works" },
     { name: "Tech Stack", href: "#tech-stack" },
     { name: "Team", href: "#team" },
+    { name: "AI Resume Builder", href: "https://resumeo.ai", external: true },
+    { name: "Job Portal", href: "https://sonara.ai", external: true },
   ];
 
   const handleSignOut = async () => {
@@ -47,7 +49,13 @@ const Navbar = () => {
               <a
                 key={link.name}
                 href={link.href}
-                className="text-muted-foreground hover:text-foreground transition-colors duration-300 text-sm font-medium"
+                target={link.external ? "_blank" : "_self"}
+                rel={link.external ? "noopener noreferrer" : undefined}
+                className={`text-sm font-medium transition-colors duration-300 ${
+                  link.external 
+                    ? "px-4 py-2 bg-primary/10 text-primary rounded-full hover:bg-primary hover:text-primary-foreground border border-primary/20" 
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
               >
                 {link.name}
               </a>
@@ -96,7 +104,13 @@ const Navbar = () => {
                 <a
                   key={link.name}
                   href={link.href}
-                  className="text-muted-foreground hover:text-foreground transition-colors py-2"
+                  target={link.external ? "_blank" : "_self"}
+                  rel={link.external ? "noopener noreferrer" : undefined}
+                  className={`py-2 ${
+                    link.external 
+                      ? "text-primary font-medium" 
+                      : "text-muted-foreground hover:text-foreground transition-colors"
+                  }`}
                   onClick={() => setIsOpen(false)}
                 >
                   {link.name}

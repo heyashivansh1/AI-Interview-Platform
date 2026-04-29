@@ -11,18 +11,22 @@ import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
 const emailSchema = z.string().email("Please enter a valid email address");
 const passwordSchema = z.string().min(6, "Password must be at least 6 characters");
 
 const AuthModal = () => {
   const [isSignUp, setIsSignUp] = useState(false);
+  const [isOtpMode, setIsOtpMode] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, signInWithOtp, verifyOtp } = useAuth();
   const { isOpen, closeAuthModal } = useAuthModal();
   const navigate = useNavigate();
 
@@ -30,7 +34,10 @@ const AuthModal = () => {
     setEmail("");
     setPassword("");
     setFullName("");
+    setOtp("");
     setIsSignUp(false);
+    setIsOtpMode(false);
+    setOtpSent(false);
   };
 
   const handleClose = (open: boolean) => {
@@ -45,7 +52,9 @@ const AuthModal = () => {
 
     try {
       emailSchema.parse(email);
-      passwordSchema.parse(password);
+      if (!isOtpMode) {
+        passwordSchema.parse(password);
+      }
     } catch (err) {
       if (err instanceof z.ZodError) {
         toast.error(err.errors[0].message);
@@ -56,7 +65,32 @@ const AuthModal = () => {
     setIsLoading(true);
 
     try {
-      if (isSignUp) {
+      if (isOtpMode) {
+        if (!otpSent) {
+          const { error } = await signInWithOtp(email);
+          if (error) {
+            toast.error(error.message);
+          } else {
+            setOtpSent(true);
+            toast.success("OTP sent to your email!");
+          }
+        } else {
+          if (otp.length !== 6) {
+            toast.error("Please enter a valid 6-digit OTP");
+            setIsLoading(false);
+            return;
+          }
+          const { error } = await verifyOtp(email, otp);
+          if (error) {
+            toast.error(error.message);
+          } else {
+            toast.success("Welcome back! 🎉");
+            closeAuthModal();
+            resetForm();
+            navigate("/dashboard");
+          }
+        }
+      } else if (isSignUp) {
         if (!fullName.trim()) {
           toast.error("Please enter your full name");
           setIsLoading(false);
@@ -155,7 +189,7 @@ const AuthModal = () => {
                 <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
               </svg>
             )}
-            Continue with Google
+            {isSignUp ? "Sign up with Google" : "Sign in with Google"}
           </Button>
 
           {/* Divider */}
@@ -170,7 +204,7 @@ const AuthModal = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <AnimatePresence mode="wait">
-              {isSignUp && (
+              {!isOtpMode && isSignUp && (
                 <motion.div
                   key="fullname"
                   initial={{ opacity: 0, height: 0 }}
@@ -201,20 +235,41 @@ const AuthModal = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="bg-secondary/50 border-border"
+                disabled={isOtpMode && otpSent}
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="modal-password">Password</Label>
-              <Input
-                id="modal-password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="bg-secondary/50 border-border"
-              />
-            </div>
+            {isOtpMode && otpSent && (
+              <div className="space-y-2">
+                <Label htmlFor="modal-otp">Verification Code</Label>
+                <div className="flex justify-center">
+                  <InputOTP maxLength={6} value={otp} onChange={setOtp}>
+                    <InputOTPGroup>
+                      <InputOTPSlot index={0} />
+                      <InputOTPSlot index={1} />
+                      <InputOTPSlot index={2} />
+                      <InputOTPSlot index={3} />
+                      <InputOTPSlot index={4} />
+                      <InputOTPSlot index={5} />
+                    </InputOTPGroup>
+                  </InputOTP>
+                </div>
+              </div>
+            )}
+
+            {!isOtpMode && (
+              <div className="space-y-2">
+                <Label htmlFor="modal-password">Password</Label>
+                <Input
+                  id="modal-password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="bg-secondary/50 border-border"
+                />
+              </div>
+            )}
 
             <Button
               type="submit"
@@ -224,24 +279,41 @@ const AuthModal = () => {
             >
               {isLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
+              ) : isOtpMode ? (
+                otpSent ? <LogIn className="w-4 h-4 mr-2" /> : null
               ) : isSignUp ? (
                 <UserPlus className="w-4 h-4 mr-2" />
               ) : (
                 <LogIn className="w-4 h-4 mr-2" />
               )}
-              {isSignUp ? "Create Account" : "Sign In"}
+              {isOtpMode ? (otpSent ? "Verify Code" : "Send Code") : (isSignUp ? "Create Account" : "Sign In")}
             </Button>
           </form>
 
-          <div className="mt-4 text-center">
+          <div className="mt-4 flex flex-col items-center gap-2">
             <button
               type="button"
-              onClick={() => setIsSignUp(!isSignUp)}
+              onClick={() => {
+                setIsSignUp(!isSignUp);
+                setIsOtpMode(false);
+                setOtpSent(false);
+              }}
               className="text-primary hover:underline text-sm"
             >
               {isSignUp
                 ? "Already have an account? Sign in"
                 : "Don't have an account? Sign up"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsOtpMode(!isOtpMode);
+                setIsSignUp(false);
+                setOtpSent(false);
+              }}
+              className="text-muted-foreground hover:text-foreground text-sm"
+            >
+              {isOtpMode ? "Sign in with password" : "Or sign in with OTP / Magic Link"}
             </button>
           </div>
         </div>

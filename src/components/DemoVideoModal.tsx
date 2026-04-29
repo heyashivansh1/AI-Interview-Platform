@@ -30,9 +30,9 @@ const DemoVideoModal = ({ open, onOpenChange }: DemoVideoModalProps) => {
         <div className="p-6">
           {/* Video Container with aspect ratio */}
           <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-secondary/50">
-            {/* Demo Video - Using a sample video that shows interview simulation concept */}
+            {/* Demo Video */}
             <iframe
-              src="https://youtu.be/-giwHkPcD7U?si=DV3CGUtWoQ9RR9yY"
+              src="https://www.youtube.com/embed/jtoK8kAGPAM?si=PK33r0zEnpfSjquz"
               title="PrepGuru Demo - AI-Powered Mock Interview Platform"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen

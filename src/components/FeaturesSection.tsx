@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Brain, Video, MessageSquare, BarChart3, Shield, Clock, ArrowRight } from "lucide-react";
+import { Brain, Video, MessageSquare, BarChart3, Shield, Clock, ArrowRight, Briefcase, Code } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -48,6 +48,30 @@ const features = [
     action: "Start Now",
     route: "/dashboard",
   },
+  {
+    icon: Brain,
+    title: "AI Resume Builder",
+    description: "Create a professional, ATS-friendly resume instantly powered by artificial intelligence.",
+    action: "Build Resume",
+    route: "https://resumeo.ai",
+    external: true,
+  },
+  {
+    icon: Briefcase,
+    title: "Job Portal",
+    description: "Discover the best career opportunities and apply directly using intelligent matchmaking.",
+    action: "Find Jobs",
+    route: "https://sonara.ai",
+    external: true,
+  },
+  {
+    icon: Code,
+    title: "Practice Coding",
+    description: "Enhance your programming skills with interactive coding environments and tutorials.",
+    action: "Start Coding",
+    route: "https://programiz.com",
+    external: true,
+  },
 ];
 
 const FeaturesSection = () => {
@@ -55,9 +79,13 @@ const FeaturesSection = () => {
   const { user } = useAuth();
   const { openAuthModal } = useAuthModal();
 
-  const handleFeatureClick = (route: string) => {
+  const handleFeatureClick = (feature: typeof features[0]) => {
+    if (feature.external) {
+      window.open(feature.route, '_blank', 'noopener,noreferrer');
+      return;
+    }
     if (user) {
-      navigate(route);
+      navigate(feature.route);
     } else {
       openAuthModal();
     }
@@ -79,7 +107,7 @@ const FeaturesSection = () => {
             Everything You Need to <span className="text-gradient">Ace Your Interview</span>
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-            Our comprehensive platform combines cutting-edge AI with intuitive design to deliver 
+            Our comprehensive platform combines cutting-edge AI with intuitive design to deliver
             the most effective interview preparation experience.
           </p>
         </motion.div>
@@ -107,7 +135,7 @@ const FeaturesSection = () => {
               <Button
                 variant="ghost"
                 className="mt-6 w-full justify-between group/btn hover:bg-primary/10"
-                onClick={() => handleFeatureClick(feature.route)}
+                onClick={() => handleFeatureClick(feature)}
               >
                 <span>{feature.action}</span>
                 <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
