@@ -10,12 +10,12 @@ const teamMembers = [
   {
     name: "Shivansh Tiwari",
     rollNo: "2200100100327",
-    role: "Frontend Developer",
+    role: "Full Stack Developer",
   },
   {
     name: "Shivansh Tripathi",
     rollNo: "2200100100328",
-    role: "Backend Developer",
+    role: "Frontend Developer",
   },
   {
     name: "Shreyash Singh Kushwaha",
@@ -60,13 +60,13 @@ const TeamSection = () => {
               <div className="w-24 h-24 rounded-full mx-auto mb-4 bg-gradient-to-br from-primary to-accent flex items-center justify-center text-3xl font-bold text-primary-foreground">
                 {member.name.split(" ").map(n => n[0]).join("")}
               </div>
-              
+
               <h3 className="font-heading text-lg font-semibold text-foreground mb-1">
                 {member.name}
               </h3>
               <p className="text-primary text-sm font-medium mb-2">{member.role}</p>
               <p className="text-muted-foreground text-xs mb-4">Roll No: {member.rollNo}</p>
-              
+
               {/* Social Links */}
               <div className="flex items-center justify-center gap-3">
                 <a
